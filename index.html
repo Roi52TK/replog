@@ -199,7 +199,29 @@ main{padding-top:18px;padding-bottom:12px}
  $('importBtn').addEventListener('click',()=>$('importFile').click());
  $('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text()),arr=Array.isArray(obj)?obj:obj.entries;if(!Array.isArray(arr))throw Error('bad');let incomingExercises=Array.isArray(obj.exercises)?obj.exercises.filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&x.name.trim()):[{...DEFAULT_EXERCISE}];if(!incomingExercises.some(x=>x.id==='pushups')&&arr.some(x=>!x.exerciseId||x.exerciseId==='pushups'))incomingExercises.unshift({...DEFAULT_EXERCISE});const ids=new Set(incomingExercises.map(x=>x.id));const clean=arr.filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&Number.isInteger(Number(x.reps))&&Number(x.reps)>0).map(x=>({id:Number(x.id)||Date.now()+Math.floor(Math.random()*1e6),date:x.date,reps:Number(x.reps),exerciseId:ids.has(x.exerciseId)?x.exerciseId:'pushups'}));if(!clean.length&&arr.length)throw Error('bad');if(!confirm(`נמצאו ${clean.length} אימונים ו-${incomingExercises.length} תרגילים. הייבוא יחליף את הנתונים הקיימים. להמשיך?`))return;entries=clean;exercises=incomingExercises;activeExerciseId=exercises.some(x=>x.id==='pushups')?'pushups':(exercises[0]?.id||null);persist();resetForm();render();toast('הגיבוי יובא בהצלחה')}catch{toast('קובץ גיבוי לא תקין')}finally{e.target.value=''}});
  load();setEntryDateLimit();$('entryDate').value=today();render();
- if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', async () => {
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    try {
+      // If an update takes control of an already-running app, reload once
+      // so the page itself also uses the new HTML and JavaScript.
+      if (hadController) {
+        let refreshing = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (refreshing) return;
+          refreshing = true;
+          window.location.reload();
+        });
+      }
+
+      const registration = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
+      // Ask the browser to check for a new service worker whenever the app opens.
+      await registration.update();
+    } catch (error) {
+      console.warn('RepLog service worker update check failed:', error);
+    }
+  });
+}
 })();
 </script>
 </body></html>
