@@ -2,6 +2,10 @@
 
 A lightweight, offline-first workout tracker for recording exercise results and following your progress over time.
 
+## 🌐 Live App
+
+[Open RepLog](https://roi52tk.github.io/replog/)
+
 ## Features
 
 - **Multiple exercises** — create exercises, rename them, switch between them, and delete them independently.
@@ -38,12 +42,6 @@ Clearing the browser's site data may erase locally stored workouts and preferenc
 On a supported mobile browser, open the hosted app and use the browser's **Add to Home Screen** or **Install app** option, if available.
 
 The app must be served over HTTPS (such as GitHub Pages) for service-worker and PWA installation features to work correctly.
-
-## GitHub Pages
-
-**Live app:** `https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/`
-
-Replace the URL above with your GitHub Pages address.
 
 ## Updating the app
 
