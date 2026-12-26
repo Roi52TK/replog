@@ -11,7 +11,7 @@
 <style>
 :root{color-scheme:light;--bg:#f4f6fa;--surface:#fff;--ink:#172033;--muted:#788398;--line:#e8ecf3;--accent:#6658e8;--accent-soft:#efedff;--green:#16866b;--red:#c34c5a;--shadow:0 8px 28px rgba(26,38,65,.06);--control-bg:#fff;--control-border:#dfe4ed;--chart-grid:#edf0f5}
 :root[data-theme="dark"]{color-scheme:dark;--bg:#111827;--surface:#1f2937;--ink:#edf1f7;--muted:#a4afc0;--line:#374356;--accent:#9589ff;--accent-soft:#302d50;--green:#55c6a4;--red:#ff8792;--shadow:0 8px 28px rgba(0,0,0,.18);--control-bg:#263244;--control-border:#46536a;--chart-grid:#3b4658}
-:root[data-theme="dark"] .exercise-select,:root[data-theme="dark"] .small-btn,:root[data-theme="dark"] .range,:root[data-theme="dark"] .field input,:root[data-theme="dark"] .history-tools input,:root[data-theme="dark"] .mini{background:var(--control-bg);color:var(--ink);border-color:var(--control-border)}
+:root[data-theme="dark"] .exercise-select,:root[data-theme="dark"] .small-btn,:root[data-theme="dark"] .range,:root[data-theme="dark"] .field input,:root[data-theme="dark"] .mini{background:var(--control-bg);color:var(--ink);border-color:var(--control-border)}
 :root[data-theme="dark"] .danger-btn{background:#38272d;border-color:#65404a;color:#ff9ba4}
 :root[data-theme="dark"] .field input{border-color:var(--control-border)}
 :root[data-theme="dark"] .field input:focus,:root[data-theme="dark"] .range:focus,:root[data-theme="dark"] .exercise-select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #9589ff28}
@@ -48,8 +48,6 @@ main{padding-top:18px;padding-bottom:12px}
 .primary{width:100%;border:0;background:var(--accent);color:white;border-radius:12px;padding:13px;font-weight:750;margin-top:12px}
 .cancel{border:0;background:transparent;color:var(--muted);padding:9px;width:100%;display:none}
 .history-head{display:block}.history-head h2{margin-bottom:10px}
-.history-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;min-width:0}
-.history-tools input{width:100%;min-width:0;max-width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 7px;font-size:12px;background:#fff;color:var(--ink)}
 .history-list{display:flex;flex-direction:column;gap:8px;min-width:0}
 .entry{display:flex;align-items:center;gap:8px;min-width:0;border:1px solid var(--line);border-radius:13px;padding:10px}
 .entry-date{flex:1;min-width:0}.entry-date strong{display:block;font-size:13px}.entry-date small{color:var(--muted);font-size:11px}
@@ -58,7 +56,7 @@ main{padding-top:18px;padding-bottom:12px}
 .empty{padding:24px 10px;text-align:center;color:var(--muted);font-size:13px;line-height:1.7}
 .footer{text-align:center;color:#9aa3b3;font-size:11px;margin:18px 0 0}
 .toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,20px);max-width:calc(100vw - 32px);background:#172033;color:white;border-radius:12px;padding:11px 16px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:5;white-space:normal;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
-@media(min-width:600px){.shell{padding-inline:22px}header{padding:27px 0}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.stat .value{font-size:25px}.history-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.history-head h2{margin:0}.history-tools{width:auto;min-width:260px}.range{max-width:180px}}
+@media(min-width:600px){.shell{padding-inline:22px}header{padding:27px 0}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.stat .value{font-size:25px}.history-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.history-head h2{margin:0}.range{max-width:180px}}
 @media(max-width:360px){.shell{padding-inline:12px}.panel{padding:12px}.top-actions{gap:5px}.icon-btn{padding:8px;font-size:11px}.entry{gap:5px;padding:8px}.mini{padding:6px}.entry-count{font-size:16px}}
 </style>
 </head>
@@ -88,7 +86,7 @@ main{padding-top:18px;padding-bottom:12px}
 <section class="panel" id="formPanel"><div class="panel-head"><h2 id="formTitle">הוספת אימון</h2><span style="font-size:11px;color:var(--muted)">אפשר להזין מהעבר, לא מהעתיד</span></div>
 <form id="entryForm"><div class="add-grid"><div class="field"><label for="entryDate">תאריך</label><input id="entryDate" type="date" required></div><div class="field"><label for="entryReps">מספר חזרות</label><input id="entryReps" type="number" min="1" max="10000" inputmode="numeric" placeholder="למשל 32" required></div></div><button class="primary" type="submit" id="saveBtn">שמירת תוצאה</button><button class="cancel" type="button" id="cancelEdit">ביטול עריכה</button></form>
 </section>
-<section class="panel" id="historyPanel"><div class="panel-head history-head"><h2>היסטוריית אימונים</h2><div class="history-tools"><input type="date" id="fromDate" aria-label="מתאריך"><input type="date" id="toDate" aria-label="עד תאריך"></div></div><div id="history" class="history-list"></div></section>
+<section class="panel" id="historyPanel"><div class="panel-head history-head"><h2>היסטוריית אימונים</h2></div><div id="history" class="history-list"></div></section>
 <div class="footer">הנתונים נשמרים במכשיר שלך בלבד · מומלץ לייצא גיבוי מדי פעם</div>
 </main><div class="toast" id="toast"></div>
 <script>
@@ -124,7 +122,7 @@ main{padding-top:18px;padding-bottom:12px}
  const persist=()=>{localStorage.setItem(ENTRIES_KEY,JSON.stringify(entries));localStorage.setItem(EXERCISES_KEY,JSON.stringify(exercises))};
  function renderExerciseSelect(){const s=$('exerciseSelect');s.innerHTML=exercises.map(x=>`<option value="${escapeHtml(x.id)}">${escapeHtml(x.name)}</option>`).join('');s.value=activeExerciseId||''}
  function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
- const filtered=()=>{const a=$('fromDate').value,b=$('toDate').value;return exerciseEntries().filter(e=>(!a||e.date>=a)&&(!b||e.date<=b)).sort((x,y)=>x.date.localeCompare(y.date)||Number(x.id)-Number(y.id))};
+ const filtered=()=>exerciseEntries().sort((x,y)=>x.date.localeCompare(y.date)||Number(x.id)-Number(y.id));
  const chartFiltered=()=>{let arr=[...filtered()];const r=$('chartRange').value;if(r!=='all'){const cut=new Date();cut.setDate(cut.getDate()-(Number(r)-1));const s=`${cut.getFullYear()}-${String(cut.getMonth()+1).padStart(2,'0')}-${String(cut.getDate()).padStart(2,'0')}`;arr=arr.filter(e=>e.date>=s)}return arr};
  function renderStats(list){const n=list.length,sum=list.reduce((s,e)=>s+Number(e.reps),0);$('best').textContent=n?Math.max(...list.map(e=>Number(e.reps))).toLocaleString('he-IL'):'—';$('average').textContent=n?(sum/n).toFixed(1):'—';$('total').textContent=n?sum.toLocaleString('he-IL'):'—';$('sessions').textContent=n.toLocaleString('he-IL')}
  function renderPeriodStats(list){
@@ -136,11 +134,8 @@ main{padding-top:18px;padding-bottom:12px}
 
   // Measure the actual calendar-day span represented by the selected graph period.
   const todayDate=today(),range=$('chartRange').value;
-  const from=$('fromDate').value,to=$('toDate').value;
-  let start=range==='all'?(from||(list.length?list[0].date:todayDate)):(()=>{const d=parseDate(todayDate);d.setDate(d.getDate()-(Number(range)-1));return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`})();
+  let start=range==='all'?(list.length?list[0].date:todayDate):(()=>{const d=parseDate(todayDate);d.setDate(d.getDate()-(Number(range)-1));return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`})();
   let end=todayDate;
-  if(from&&from>start)start=from;
-  if(to&&to<end)end=to;
   const days=start<=end?Math.floor((parseDate(end)-parseDate(start))/86400000)+1:0;
   const activeDays=new Set(list.map(e=>e.date)).size;
   $('periodWeeklyFrequency').textContent=days?(n/(days/7)).toFixed(1):'—';
@@ -181,7 +176,7 @@ main{padding-top:18px;padding-bottom:12px}
   tip.style.left=`${left}px`;tip.style.top=`${top}px`;
  });
  $('chart').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('[data-point]')){e.preventDefault();e.target.closest('[data-point]').dispatchEvent(new MouseEvent('click',{bubbles:true}))}if(e.key==='Escape'){const tip=$('chartTooltip');if(tip)tip.hidden=true;$('chart').querySelectorAll('.chart-point').forEach(p=>p.classList.remove('is-selected'))}});
- function renderHistory(){const list=filtered().sort((a,b)=>b.date.localeCompare(a.date)||Number(b.id)-Number(a.id)),host=$('history');if(!list.length){host.innerHTML='<div class="empty">אין אימונים בטווח התאריכים שנבחר.<br>אפשר להוסיף אימון או לשנות את הסינון.</div>';return}
+ function renderHistory(){const list=filtered().sort((a,b)=>b.date.localeCompare(a.date)||Number(b.id)-Number(a.id)),host=$('history');if(!list.length){host.innerHTML='<div class="empty">עדיין אין אימונים לתרגיל הזה.<br>אפשר להוסיף אימון כדי להתחיל.</div>';return}
   host.innerHTML=list.map(e=>`<div class="entry"><div class="entry-date"><strong>${fmt(e.date)}</strong><small>${new Intl.DateTimeFormat('he-IL',{weekday:'long'}).format(parseDate(e.date))}</small></div><div class="entry-count">${Number(e.reps).toLocaleString('he-IL')} <small>חזרות</small></div><div class="entry-actions"><button class="mini" data-edit="${e.id}">עריכה</button><button class="mini" data-delete="${e.id}" aria-label="מחיקה">✕</button></div></div>`).join('')
  }
  function render(){const hasExercises=exercises.length>0;$('exerciseBar').style.display=hasExercises?'flex':'none';$('renameExerciseBtn').disabled=!hasExercises;$('deleteExerciseBtn').disabled=!hasExercises;$('noExercises').style.display=hasExercises?'none':'block';['dashboard','chartPanel','chartStatsPanel','formPanel','historyPanel'].forEach(id=>$(id).style.display=hasExercises?'':'none');$('addExerciseBtn').textContent=hasExercises?'＋ תרגיל חדש':'＋ תרגיל חדש';if(!hasExercises){activeExerciseId=null;renderExerciseSelect();return}if(!exercises.some(x=>x.id===activeExerciseId))activeExerciseId=exercises[0].id;renderExerciseSelect();const list=filtered();renderStats(list);renderChart();renderHistory()}
@@ -194,7 +189,7 @@ main{padding-top:18px;padding-bottom:12px}
  $('entryForm').addEventListener('submit',e=>{e.preventDefault();const date=$('entryDate').value,reps=Number($('entryReps').value);if(!date||!Number.isInteger(reps)||reps<1){toast('יש להזין תאריך ומספר חזרות תקין');return}if(date>today()){$('entryDate').setCustomValidity('אי אפשר להזין אימון בתאריך עתידי');$('entryDate').reportValidity();$('entryDate').setCustomValidity('');return}if(editingId!==null){const old=entries.find(x=>Number(x.id)===editingId);if(old){old.date=date;old.reps=reps;old.exerciseId=activeExerciseId}}else entries.push({id:Date.now()+Math.floor(Math.random()*1000),date,reps,exerciseId:activeExerciseId});persist();resetForm();render();toast('התוצאה נשמרה')});
  $('cancelEdit').addEventListener('click',resetForm);
  $('history').addEventListener('click',e=>{const eb=e.target.closest('[data-edit]'),db=e.target.closest('[data-delete]');if(eb){const x=entries.find(v=>Number(v.id)===Number(eb.dataset.edit));if(!x)return;editingId=Number(x.id);$('entryDate').value=x.date;$('entryReps').value=x.reps;$('formTitle').textContent='עריכת אימון';$('saveBtn').textContent='שמירת שינויים';$('cancelEdit').style.display='block';$('formPanel').scrollIntoView({behavior:'smooth',block:'start'})}if(db){const id=Number(db.dataset.delete);if(!confirm('למחוק את הרישום הזה?'))return;entries=entries.filter(x=>Number(x.id)!==id);persist();render();if(editingId===id)resetForm();toast('הרישום נמחק')}});
- ['fromDate','toDate','chartRange'].forEach(id=>$(id).addEventListener('change',render));
+ $('chartRange').addEventListener('change',render);
  $('exportBtn').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({app:'RepLog',version:2,exportedAt:new Date().toISOString(),exercises,entries},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`replog-backup-${today()}.json`;a.click();URL.revokeObjectURL(a.href);toast('קובץ הגיבוי מוכן')});
  $('importBtn').addEventListener('click',()=>$('importFile').click());
  $('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text()),arr=Array.isArray(obj)?obj:obj.entries;if(!Array.isArray(arr))throw Error('bad');let incomingExercises=Array.isArray(obj.exercises)?obj.exercises.filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&x.name.trim()):[{...DEFAULT_EXERCISE}];if(!incomingExercises.some(x=>x.id==='pushups')&&arr.some(x=>!x.exerciseId||x.exerciseId==='pushups'))incomingExercises.unshift({...DEFAULT_EXERCISE});const ids=new Set(incomingExercises.map(x=>x.id));const clean=arr.filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&Number.isInteger(Number(x.reps))&&Number(x.reps)>0).map(x=>({id:Number(x.id)||Date.now()+Math.floor(Math.random()*1e6),date:x.date,reps:Number(x.reps),exerciseId:ids.has(x.exerciseId)?x.exerciseId:'pushups'}));if(!clean.length&&arr.length)throw Error('bad');if(!confirm(`נמצאו ${clean.length} אימונים ו-${incomingExercises.length} תרגילים. הייבוא יחליף את הנתונים הקיימים. להמשיך?`))return;entries=clean;exercises=incomingExercises;activeExerciseId=exercises.some(x=>x.id==='pushups')?'pushups':(exercises[0]?.id||null);persist();resetForm();render();toast('הגיבוי יובא בהצלחה')}catch{toast('קובץ גיבוי לא תקין')}finally{e.target.value=''}});
