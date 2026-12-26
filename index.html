@@ -82,6 +82,8 @@ main{padding-top:18px;padding-bottom:12px}
  <div class="stat"><div class="label">ממוצע לאימון</div><div class="value" id="periodAverage">—</div><div class="hint">ממוצע החזרות באימון</div></div>
  <div class="stat"><div class="label">סך חזרות</div><div class="value" id="periodTotal">—</div><div class="hint">כל החזרות בתקופה</div></div>
  <div class="stat"><div class="label">מספר אימונים</div><div class="value" id="periodSessions">0</div><div class="hint">רישומי אימון בתקופה</div></div>
+ <div class="stat"><div class="label">תדירות שבועית</div><div class="value" id="periodWeeklyFrequency">—</div><div class="hint">אימונים בממוצע לשבוע</div></div>
+ <div class="stat"><div class="label">עקביות</div><div class="value" id="periodConsistency">—</div><div class="hint">אחוז הימים שבהם התאמנת</div></div>
 </div></section>
 <section class="panel" id="formPanel"><div class="panel-head"><h2 id="formTitle">הוספת אימון</h2><span style="font-size:11px;color:var(--muted)">אפשר להזין מהעבר, לא מהעתיד</span></div>
 <form id="entryForm"><div class="add-grid"><div class="field"><label for="entryDate">תאריך</label><input id="entryDate" type="date" required></div><div class="field"><label for="entryReps">מספר חזרות</label><input id="entryReps" type="number" min="1" max="10000" inputmode="numeric" placeholder="למשל 32" required></div></div><button class="primary" type="submit" id="saveBtn">שמירת תוצאה</button><button class="cancel" type="button" id="cancelEdit">ביטול עריכה</button></form>
@@ -131,6 +133,19 @@ main{padding-top:18px;padding-bottom:12px}
   $('periodAverage').textContent=n?(sum/n).toFixed(1):'—';
   $('periodTotal').textContent=n?sum.toLocaleString('he-IL'):'—';
   $('periodSessions').textContent=n.toLocaleString('he-IL');
+
+  // Measure the actual calendar-day span represented by the selected graph period.
+  const todayDate=today(),range=$('chartRange').value;
+  const from=$('fromDate').value,to=$('toDate').value;
+  let start=range==='all'?(from||(list.length?list[0].date:todayDate)):(()=>{const d=parseDate(todayDate);d.setDate(d.getDate()-(Number(range)-1));return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`})();
+  let end=todayDate;
+  if(from&&from>start)start=from;
+  if(to&&to<end)end=to;
+  const days=start<=end?Math.floor((parseDate(end)-parseDate(start))/86400000)+1:0;
+  const activeDays=new Set(list.map(e=>e.date)).size;
+  $('periodWeeklyFrequency').textContent=days?(n/(days/7)).toFixed(1):'—';
+  $('periodConsistency').textContent=days?`${(activeDays/days*100).toFixed(0)}%`:'—';
+
   const selected=$('chartRange'),label=selected.options[selected.selectedIndex]?.text||'התקופה שנבחרה';
   $('chartStatsRange').textContent=label;
  }
