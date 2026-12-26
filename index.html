@@ -28,7 +28,7 @@ main{padding-top:18px;padding-bottom:12px}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .stat{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow);min-height:92px}
 .stat .label{font-size:12px;color:var(--muted)}.stat .value{font-size:26px;font-weight:800;letter-spacing:-.8px;margin-top:5px;line-height:1.1;overflow-wrap:anywhere}.stat .hint{font-size:11px;color:var(--muted);margin-top:5px}
-.exercise-bar{display:flex;gap:8px;align-items:center;min-width:0}
+.exercise-bar{display:flex;gap:8px;align-items:center;min-width:0}.exercise-actions{display:flex;gap:6px;flex-shrink:0}.danger-btn{border:1px solid #f0d9dc;background:#fff7f7;color:var(--red);border-radius:10px;padding:9px 10px;font-size:12px;white-space:nowrap}.home-empty{display:none;text-align:center;padding:34px 18px}.home-empty h2{font-size:20px;margin:0 0 8px}.home-empty p{color:var(--muted);font-size:13px;line-height:1.7;margin:0 0 12px}
 .exercise-select{flex:1;min-width:0;width:100%;border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px;color:var(--ink)}
 .small-btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 10px;color:var(--ink);font-size:12px;white-space:nowrap}
 .range{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px;color:var(--ink);font-size:12px;max-width:48%;min-width:0}
@@ -61,19 +61,20 @@ main{padding-top:18px;padding-bottom:12px}
 <main class="shell">
 <section class="panel" style="margin-top:0">
  <div class="panel-head"><h2>התרגילים שלי</h2><button class="small-btn" id="addExerciseBtn">＋ תרגיל חדש</button></div>
- <div class="exercise-bar"><select id="exerciseSelect" class="exercise-select" aria-label="בחירת תרגיל"></select><button class="small-btn" id="renameExerciseBtn" title="שינוי שם התרגיל">שינוי שם</button></div>
+ <div class="exercise-bar" id="exerciseBar"><select id="exerciseSelect" class="exercise-select" aria-label="בחירת תרגיל"></select><div class="exercise-actions"><button class="small-btn" id="renameExerciseBtn" title="שינוי שם התרגיל">שינוי שם</button><button class="danger-btn" id="deleteExerciseBtn" title="מחיקת התרגיל">מחיקה</button></div></div>
 </section>
-<section style="margin-top:16px"><h2 class="section-title">במבט מהיר</h2><div class="stats">
+<section class="panel home-empty" id="noExercises"><h2>מתחילים לעקוב</h2><p>עדיין לא הוספת תרגילים. צור את התרגיל הראשון שלך כדי להתחיל לתעד אימונים ולעקוב אחר ההתקדמות.</p><button class="primary" id="firstExerciseBtn" style="max-width:260px">＋ הוספת תרגיל ראשון</button></section>
+<section id="dashboard" style="margin-top:16px"><h2 class="section-title">במבט מהיר</h2><div class="stats">
  <div class="stat"><div class="label">שיא אישי</div><div class="value" id="best">—</div><div class="hint">התוצאה הטובה ביותר</div></div>
  <div class="stat"><div class="label">ממוצע לאימון</div><div class="value" id="average">—</div><div class="hint">בתקופה המסוננת</div></div>
  <div class="stat"><div class="label">סך חזרות</div><div class="value" id="total">—</div><div class="hint">מצטבר בתקופה</div></div>
  <div class="stat"><div class="label">מספר אימונים</div><div class="value" id="sessions">—</div><div class="hint">רישומים בתקופה</div></div>
 </div></section>
-<section class="panel"><div class="panel-head"><h2>התקדמות לאורך זמן</h2><select class="range" id="chartRange" aria-label="טווח הגרף"><option value="30">30 ימים אחרונים</option><option value="90">3 חודשים אחרונים</option><option value="365">שנה אחרונה</option><option value="all" selected>כל התקופה</option></select></div><div id="chart" class="chart-wrap"></div><div class="legend"><span id="chartStart">—</span><span>מספר חזרות</span><span id="chartEnd">—</span></div></section>
+<section class="panel" id="chartPanel"><div class="panel-head"><h2>התקדמות לאורך זמן</h2><select class="range" id="chartRange" aria-label="טווח הגרף"><option value="30">30 ימים אחרונים</option><option value="90">3 חודשים אחרונים</option><option value="365">שנה אחרונה</option><option value="all" selected>כל התקופה</option></select></div><div id="chart" class="chart-wrap"></div><div class="legend"><span id="chartStart">—</span><span>מספר חזרות</span><span id="chartEnd">—</span></div></section>
 <section class="panel" id="formPanel"><div class="panel-head"><h2 id="formTitle">הוספת אימון</h2><span style="font-size:11px;color:var(--muted)">אפשר להזין גם מהעבר</span></div>
 <form id="entryForm"><div class="add-grid"><div class="field"><label for="entryDate">תאריך</label><input id="entryDate" type="date" required></div><div class="field"><label for="entryReps">מספר חזרות</label><input id="entryReps" type="number" min="1" max="10000" inputmode="numeric" placeholder="למשל 32" required></div></div><button class="primary" type="submit" id="saveBtn">שמירת תוצאה</button><button class="cancel" type="button" id="cancelEdit">ביטול עריכה</button></form>
 </section>
-<section class="panel"><div class="panel-head history-head"><h2>היסטוריית אימונים</h2><div class="history-tools"><input type="date" id="fromDate" aria-label="מתאריך"><input type="date" id="toDate" aria-label="עד תאריך"></div></div><div id="history" class="history-list"></div></section>
+<section class="panel" id="historyPanel"><div class="panel-head history-head"><h2>היסטוריית אימונים</h2><div class="history-tools"><input type="date" id="fromDate" aria-label="מתאריך"><input type="date" id="toDate" aria-label="עד תאריך"></div></div><div id="history" class="history-list"></div></section>
 <div class="footer">הנתונים נשמרים במכשיר שלך בלבד · מומלץ לייצא גיבוי מדי פעם</div>
 </main><div class="toast" id="toast"></div>
 <script>
@@ -86,19 +87,23 @@ main{padding-top:18px;padding-bottom:12px}
  const parseDate=s=>new Date(s+'T12:00:00');
  const fmt=s=>new Intl.DateTimeFormat('he-IL',{day:'numeric',month:'short',year:'numeric'}).format(parseDate(s));
  const activeExercise=()=>exercises.find(x=>x.id===activeExerciseId)||exercises[0];
- const exerciseEntries=()=>entries.filter(e=>(e.exerciseId||'pushups')===activeExerciseId);
+ const exerciseEntries=()=>activeExerciseId?entries.filter(e=>(e.exerciseId||'pushups')===activeExerciseId):[];
  const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2300)};
  function load(){
   try{const raw=JSON.parse(localStorage.getItem(ENTRIES_KEY)||'[]');entries=Array.isArray(raw)?raw.filter(x=>x&&typeof x.date==='string'&&Number.isFinite(Number(x.reps))&&Number(x.reps)>0).map(x=>({...x,exerciseId:x.exerciseId||'pushups'})):[]}catch{entries=[]}
-  try{const raw=JSON.parse(localStorage.getItem(EXERCISES_KEY)||'null');exercises=Array.isArray(raw)?raw.filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&x.name.trim()):[]}catch{exercises=[]}
-  if(!exercises.some(x=>x.id==='pushups'))exercises.unshift({...DEFAULT_EXERCISE});
-  if(!exercises.length)exercises=[{...DEFAULT_EXERCISE}];
-  const known=new Set(exercises.map(x=>x.id));for(const e of entries)if(!known.has(e.exerciseId))e.exerciseId='pushups';
-  activeExerciseId=exercises.some(x=>x.id==='pushups')?'pushups':exercises[0].id;
+  let storedExercises=null;
+  try{storedExercises=JSON.parse(localStorage.getItem(EXERCISES_KEY)||'null')}catch{storedExercises=null}
+  if(Array.isArray(storedExercises))exercises=storedExercises.filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&x.name.trim());
+  else exercises=[{...DEFAULT_EXERCISE}]; // First upgrade from the original single-exercise version.
+  if(!Array.isArray(storedExercises)&&!exercises.some(x=>x.id==='pushups'))exercises.unshift({...DEFAULT_EXERCISE});
+  const known=new Set(exercises.map(x=>x.id));
+  // Preserve legacy push-up entries if an old backup or storage record is encountered.
+  for(const e of entries)if(!known.has(e.exerciseId)&&e.exerciseId==='pushups'&&!Array.isArray(storedExercises)){exercises.unshift({...DEFAULT_EXERCISE});known.add('pushups')}
+  activeExerciseId=exercises.some(x=>x.id==='pushups')?'pushups':(exercises[0]?.id||null);
   persist();
  }
  const persist=()=>{localStorage.setItem(ENTRIES_KEY,JSON.stringify(entries));localStorage.setItem(EXERCISES_KEY,JSON.stringify(exercises))};
- function renderExerciseSelect(){const s=$('exerciseSelect');s.innerHTML=exercises.map(x=>`<option value="${escapeHtml(x.id)}">${escapeHtml(x.name)}</option>`).join('');s.value=activeExerciseId}
+ function renderExerciseSelect(){const s=$('exerciseSelect');s.innerHTML=exercises.map(x=>`<option value="${escapeHtml(x.id)}">${escapeHtml(x.name)}</option>`).join('');s.value=activeExerciseId||''}
  function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
  const filtered=()=>{const a=$('fromDate').value,b=$('toDate').value;return exerciseEntries().filter(e=>(!a||e.date>=a)&&(!b||e.date<=b)).sort((x,y)=>x.date.localeCompare(y.date)||Number(x.id)-Number(y.id))};
  const chartFiltered=()=>{let arr=[...filtered()];const r=$('chartRange').value;if(r!=='all'){const cut=new Date();cut.setDate(cut.getDate()-Number(r));const s=`${cut.getFullYear()}-${String(cut.getMonth()+1).padStart(2,'0')}-${String(cut.getDate()).padStart(2,'0')}`;arr=arr.filter(e=>e.date>=s)}return arr};
@@ -118,10 +123,12 @@ main{padding-top:18px;padding-bottom:12px}
  function renderHistory(){const list=filtered().sort((a,b)=>b.date.localeCompare(a.date)||Number(b.id)-Number(a.id)),host=$('history');if(!list.length){host.innerHTML='<div class="empty">אין אימונים בטווח התאריכים שנבחר.<br>אפשר להוסיף אימון או לשנות את הסינון.</div>';return}
   host.innerHTML=list.map(e=>`<div class="entry"><div class="entry-date"><strong>${fmt(e.date)}</strong><small>${new Intl.DateTimeFormat('he-IL',{weekday:'long'}).format(parseDate(e.date))}</small></div><div class="entry-count">${Number(e.reps).toLocaleString('he-IL')} <small>חזרות</small></div><div class="entry-actions"><button class="mini" data-edit="${e.id}">עריכה</button><button class="mini" data-delete="${e.id}" aria-label="מחיקה">✕</button></div></div>`).join('')
  }
- function render(){renderExerciseSelect();const list=filtered();renderStats(list);renderChart();renderHistory();$('subtitle')?.replaceChildren(document.createTextNode('מעקב אישי אחר האימונים שלך'))}
+ function render(){const hasExercises=exercises.length>0;$('exerciseBar').style.display=hasExercises?'flex':'none';$('renameExerciseBtn').disabled=!hasExercises;$('deleteExerciseBtn').disabled=!hasExercises;$('noExercises').style.display=hasExercises?'none':'block';['dashboard','chartPanel','formPanel','historyPanel'].forEach(id=>$(id).style.display=hasExercises?'':'none');$('addExerciseBtn').textContent=hasExercises?'＋ תרגיל חדש':'＋ תרגיל חדש';if(!hasExercises){activeExerciseId=null;renderExerciseSelect();return}if(!exercises.some(x=>x.id===activeExerciseId))activeExerciseId=exercises[0].id;renderExerciseSelect();const list=filtered();renderStats(list);renderChart();renderHistory()}
  function resetForm(){editingId=null;$('entryForm').reset();$('entryDate').value=today();$('formTitle').textContent='הוספת אימון';$('saveBtn').textContent='שמירת תוצאה';$('cancelEdit').style.display='none'}
  $('exerciseSelect').addEventListener('change',e=>{activeExerciseId=e.target.value;resetForm();render()});
  $('addExerciseBtn').addEventListener('click',()=>{const name=prompt('מה שם התרגיל החדש?');if(name===null)return;const clean=name.trim();if(!clean){toast('צריך להזין שם לתרגיל');return}if(exercises.some(x=>x.name.toLocaleLowerCase()===clean.toLocaleLowerCase())){toast('כבר קיים תרגיל בשם הזה');return}const id='ex_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);exercises.push({id,name:clean});activeExerciseId=id;persist();resetForm();render();toast('התרגיל נוסף')});
+ $('firstExerciseBtn').addEventListener('click',()=>$('addExerciseBtn').click());
+ $('deleteExerciseBtn').addEventListener('click',()=>{const x=activeExercise();if(!x)return;const count=entries.filter(e=>(e.exerciseId||'pushups')===x.id).length;const detail=count?` גם ${count} רישומי האימון של התרגיל יימחקו.`:' לתרגיל הזה אין רישומי אימון.';if(!confirm(`למחוק את התרגיל \"${x.name}\"?${detail} לא ניתן לבטל את הפעולה.`))return;exercises=exercises.filter(e=>e.id!==x.id);entries=entries.filter(e=>(e.exerciseId||'pushups')!==x.id);activeExerciseId=exercises[0]?.id||null;persist();resetForm();render();toast(exercises.length?'התרגיל והרישומים שלו נמחקו':'כל התרגילים נמחקו')});
  $('renameExerciseBtn').addEventListener('click',()=>{const x=activeExercise();if(!x)return;const name=prompt('שם חדש לתרגיל:',x.name);if(name===null)return;const clean=name.trim();if(!clean){toast('שם התרגיל לא יכול להיות ריק');return}if(exercises.some(y=>y.id!==x.id&&y.name.toLocaleLowerCase()===clean.toLocaleLowerCase())){toast('כבר קיים תרגיל בשם הזה');return}x.name=clean;persist();render();toast('שם התרגיל עודכן')});
  $('entryForm').addEventListener('submit',e=>{e.preventDefault();const date=$('entryDate').value,reps=Number($('entryReps').value);if(!date||!Number.isInteger(reps)||reps<1){toast('יש להזין תאריך ומספר חזרות תקין');return}if(editingId!==null){const old=entries.find(x=>Number(x.id)===editingId);if(old){old.date=date;old.reps=reps;old.exerciseId=activeExerciseId}}else entries.push({id:Date.now()+Math.floor(Math.random()*1000),date,reps,exerciseId:activeExerciseId});persist();resetForm();render();toast('התוצאה נשמרה')});
  $('cancelEdit').addEventListener('click',resetForm);
@@ -129,7 +136,7 @@ main{padding-top:18px;padding-bottom:12px}
  ['fromDate','toDate','chartRange'].forEach(id=>$(id).addEventListener('change',render));
  $('exportBtn').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({app:'RepLog',version:2,exportedAt:new Date().toISOString(),exercises,entries},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`replog-backup-${today()}.json`;a.click();URL.revokeObjectURL(a.href);toast('קובץ הגיבוי מוכן')});
  $('importBtn').addEventListener('click',()=>$('importFile').click());
- $('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text()),arr=Array.isArray(obj)?obj:obj.entries;if(!Array.isArray(arr))throw Error('bad');let incomingExercises=Array.isArray(obj.exercises)?obj.exercises.filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&x.name.trim()):[{...DEFAULT_EXERCISE}];if(!incomingExercises.some(x=>x.id==='pushups')&&arr.some(x=>!x.exerciseId||x.exerciseId==='pushups'))incomingExercises.unshift({...DEFAULT_EXERCISE});const ids=new Set(incomingExercises.map(x=>x.id));const clean=arr.filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&Number.isInteger(Number(x.reps))&&Number(x.reps)>0).map(x=>({id:Number(x.id)||Date.now()+Math.floor(Math.random()*1e6),date:x.date,reps:Number(x.reps),exerciseId:ids.has(x.exerciseId)?x.exerciseId:'pushups'}));if(!clean.length&&arr.length)throw Error('bad');if(!confirm(`נמצאו ${clean.length} אימונים ו-${incomingExercises.length} תרגילים. הייבוא יחליף את הנתונים הקיימים. להמשיך?`))return;entries=clean;exercises=incomingExercises.length?incomingExercises:[{...DEFAULT_EXERCISE}];if(!exercises.some(x=>x.id==='pushups')&&entries.some(x=>x.exerciseId==='pushups'))exercises.unshift({...DEFAULT_EXERCISE});activeExerciseId=exercises.some(x=>x.id==='pushups')?'pushups':exercises[0].id;persist();resetForm();render();toast('הגיבוי יובא בהצלחה')}catch{toast('קובץ גיבוי לא תקין')}finally{e.target.value=''}});
+ $('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text()),arr=Array.isArray(obj)?obj:obj.entries;if(!Array.isArray(arr))throw Error('bad');let incomingExercises=Array.isArray(obj.exercises)?obj.exercises.filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&x.name.trim()):[{...DEFAULT_EXERCISE}];if(!incomingExercises.some(x=>x.id==='pushups')&&arr.some(x=>!x.exerciseId||x.exerciseId==='pushups'))incomingExercises.unshift({...DEFAULT_EXERCISE});const ids=new Set(incomingExercises.map(x=>x.id));const clean=arr.filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&Number.isInteger(Number(x.reps))&&Number(x.reps)>0).map(x=>({id:Number(x.id)||Date.now()+Math.floor(Math.random()*1e6),date:x.date,reps:Number(x.reps),exerciseId:ids.has(x.exerciseId)?x.exerciseId:'pushups'}));if(!clean.length&&arr.length)throw Error('bad');if(!confirm(`נמצאו ${clean.length} אימונים ו-${incomingExercises.length} תרגילים. הייבוא יחליף את הנתונים הקיימים. להמשיך?`))return;entries=clean;exercises=incomingExercises;activeExerciseId=exercises.some(x=>x.id==='pushups')?'pushups':(exercises[0]?.id||null);persist();resetForm();render();toast('הגיבוי יובא בהצלחה')}catch{toast('קובץ גיבוי לא תקין')}finally{e.target.value=''}});
  load();$('entryDate').value=today();render();
  if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 })();
