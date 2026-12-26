@@ -38,7 +38,7 @@ main{padding-top:18px;padding-bottom:12px}
 .exercise-select{flex:1;min-width:0;width:100%;border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px;color:var(--ink)}
 .small-btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 10px;color:var(--ink);font-size:12px;white-space:nowrap}
 .range{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px;color:var(--ink);font-size:12px;max-width:48%;min-width:0}
-.chart-wrap{width:100%;height:220px;position:relative;min-width:0}.chart-wrap svg{width:100%;height:100%;overflow:visible}
+.chart-wrap{width:100%;height:220px;position:relative;min-width:0}.chart-wrap svg{width:100%;height:100%;overflow:visible}.chart-point{cursor:pointer;outline:none}.chart-point:focus .point-core,.chart-point.is-selected .point-core{stroke:var(--ink);stroke-width:3}.chart-tooltip{position:absolute;z-index:3;min-width:150px;max-width:min(220px,calc(100% - 16px));padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.18);font-size:12px;line-height:1.5;transform:translate(-50%,-100%);pointer-events:auto;direction:rtl}.chart-tooltip[hidden]{display:none}.chart-tooltip strong{display:block;font-size:13px;margin-bottom:3px}.chart-tooltip .tooltip-reps{font-size:19px;font-weight:800;color:var(--accent)}.chart-tooltip .tooltip-close{position:absolute;top:4px;left:6px;border:0;background:transparent;color:var(--muted);font-size:16px;padding:0 4px;cursor:pointer}
 .chart-empty{height:210px;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:13px;padding:20px}
 .legend{display:flex;justify-content:space-between;gap:6px;color:var(--muted);font-size:11px;margin-top:4px}
 .add-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -125,11 +125,30 @@ main{padding-top:18px;padding-bottom:12px}
   const x=i=>p.l+(list.length===1?(w-p.l-p.r)/2:i*(w-p.l-p.r)/(list.length-1)),y=v=>p.t+(h-p.t-p.b)*(1-v/(max*1.12));
   let grid='';for(let i=0;i<=4;i++){const v=Math.round(max*i/4),yy=y(v);grid+=`<line x1="${p.l}" y1="${yy}" x2="${w-p.r}" y2="${yy}" stroke="var(--chart-grid)"/><text x="${p.l-9}" y="${yy+4}" text-anchor="end" fill="var(--muted)" font-size="11">${v}</text>`}
   const points=list.map((e,i)=>`${x(i)},${y(Number(e.reps))}`).join(' '),area=`${x(0)},${h-p.b} ${points} ${x(list.length-1)},${h-p.b}`;
-  const dots=list.map((e,i)=>`<circle cx="${x(i)}" cy="${y(Number(e.reps))}" r="4" fill="#6658e8" stroke="var(--surface)" stroke-width="2"><title>${fmt(e.date)}: ${e.reps}</title></circle>`).join('');
+  const dots=list.map((e,i)=>`<g class="chart-point" data-point="${i}" tabindex="0" role="button" aria-label="${fmt(e.date)}, ${Number(e.reps)} חזרות"><circle cx="${x(i)}" cy="${y(Number(e.reps))}" r="12" fill="transparent"/><circle class="point-core" cx="${x(i)}" cy="${y(Number(e.reps))}" r="4" fill="#6658e8" stroke="var(--surface)" stroke-width="2"/></g>`).join('');
   const labels=list.length===1?[0]:[0,Math.floor((list.length-1)/2),list.length-1],dates=[...new Set(labels)].map(i=>`<text x="${x(i)}" y="${h-7}" text-anchor="middle" fill="var(--muted)" font-size="10">${parseDate(list[i].date).toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})}</text>`).join('');
-  host.innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="גרף התקדמות"><defs><linearGradient id="fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8175f0" stop-opacity=".23"/><stop offset="1" stop-color="#8175f0" stop-opacity="0"/></linearGradient></defs>${grid}<polygon points="${area}" fill="url(#fill)"/><polyline points="${points}" fill="none" stroke="#6658e8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${dots}${dates}</svg>`;
-  $('chartStart').textContent=fmt(list[0].date);$('chartEnd').textContent=fmt(list[list.length-1].date)
+  host.innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="גרף התקדמות"><defs><linearGradient id="fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8175f0" stop-opacity=".23"/><stop offset="1" stop-color="#8175f0" stop-opacity="0"/></linearGradient></defs>${grid}<polygon points="${area}" fill="url(#fill)"/><polyline points="${points}" fill="none" stroke="#6658e8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${dots}${dates}</svg><div class="chart-tooltip" id="chartTooltip" role="status" hidden></div>`;
+  $('chartStart').textContent=fmt(list[0].date);$('chartEnd').textContent=fmt(list[list.length-1].date);
  }
+ $('chart').addEventListener('click',e=>{
+  const host=$('chart'),tip=$('chartTooltip');if(!tip)return;
+  if(e.target.closest('[data-tooltip-close]')){tip.hidden=true;host.querySelectorAll('.chart-point').forEach(p=>p.classList.remove('is-selected'));return}
+  const point=e.target.closest('[data-point]');
+  if(!point){if(!e.target.closest('.chart-tooltip')){tip.hidden=true;host.querySelectorAll('.chart-point').forEach(p=>p.classList.remove('is-selected'))}return}
+  const index=Number(point.dataset.point),list=chartFiltered(),entry=list[index];if(!entry)return;
+  if(!tip.hidden&&tip.dataset.index===String(index)){tip.hidden=true;point.classList.remove('is-selected');return}
+  host.querySelectorAll('.chart-point').forEach(p=>p.classList.remove('is-selected'));point.classList.add('is-selected');
+  const sameDay=list.filter(item=>item.date===entry.date),ordinal=sameDay.findIndex(item=>String(item.id)===String(entry.id));
+  const detail=sameDay.length>1?`אימון ${ordinal+1} מתוך ${sameDay.length} באותו יום`:new Intl.DateTimeFormat('he-IL',{weekday:'long'}).format(parseDate(entry.date));
+  tip.innerHTML=`<button class="tooltip-close" type="button" data-tooltip-close aria-label="סגירה">×</button><strong>${fmt(entry.date)}</strong><div>${detail}</div><div class="tooltip-reps">${Number(entry.reps).toLocaleString('he-IL')} חזרות</div>`;
+  tip.dataset.index=String(index);tip.hidden=false;
+  const dot=point.querySelector('.point-core'),hostRect=host.getBoundingClientRect(),dotRect=dot.getBoundingClientRect();
+  const half=tip.offsetWidth/2,centerX=dotRect.left+dotRect.width/2-hostRect.left;
+  const left=Math.max(half+8,Math.min(host.clientWidth-half-8,centerX));
+  const top=Math.max(tip.offsetHeight+8,dotRect.top+dotRect.height/2-hostRect.top-10);
+  tip.style.left=`${left}px`;tip.style.top=`${top}px`;
+ });
+ $('chart').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('[data-point]')){e.preventDefault();e.target.closest('[data-point]').dispatchEvent(new MouseEvent('click',{bubbles:true}))}if(e.key==='Escape'){const tip=$('chartTooltip');if(tip)tip.hidden=true;$('chart').querySelectorAll('.chart-point').forEach(p=>p.classList.remove('is-selected'))}});
  function renderHistory(){const list=filtered().sort((a,b)=>b.date.localeCompare(a.date)||Number(b.id)-Number(a.id)),host=$('history');if(!list.length){host.innerHTML='<div class="empty">אין אימונים בטווח התאריכים שנבחר.<br>אפשר להוסיף אימון או לשנות את הסינון.</div>';return}
   host.innerHTML=list.map(e=>`<div class="entry"><div class="entry-date"><strong>${fmt(e.date)}</strong><small>${new Intl.DateTimeFormat('he-IL',{weekday:'long'}).format(parseDate(e.date))}</small></div><div class="entry-count">${Number(e.reps).toLocaleString('he-IL')} <small>חזרות</small></div><div class="entry-actions"><button class="mini" data-edit="${e.id}">עריכה</button><button class="mini" data-delete="${e.id}" aria-label="מחיקה">✕</button></div></div>`).join('')
  }
