@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="יומן אישי למעקב אחר שכיבות סמיכה — פשוט, מקומי ואופליין.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>RepLog — יומן שכיבות סמיכה</title>
+  <style>
+    :root{color-scheme:light;--bg:#f4f6fa;--surface:#fff;--ink:#172033;--muted:#788398;--line:#e8ecf3;--accent:#6658e8;--accent-soft:#efedff;--green:#16866b;--red:#c34c5a;--shadow:0 8px 28px rgba(26,38,65,.06)}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:15px;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+    button,input,select{font:inherit}button{cursor:pointer} .shell{max-width:760px;margin:auto;padding:0 17px}
+    header{background:#111827;color:white;padding:24px 0 22px}.head{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-weight:800;font-size:22px;letter-spacing:-.5px}.brand span{color:#a99fff}.subtitle{color:#b8c0d0;font-size:13px;margin-top:4px}.top-actions{display:flex;gap:8px}.icon-btn{border:1px solid #394253;background:#202a3a;color:white;border-radius:12px;padding:9px 11px;font-size:13px}
+    main{padding-top:18px}.section-title{font-size:16px;font-weight:750;margin:0 0 12px}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:var(--shadow);min-height:94px}.stat .label{font-size:12px;color:var(--muted)}.stat .value{font-size:27px;font-weight:800;letter-spacing:-.8px;margin-top:5px;line-height:1.1}.stat .unit{font-size:12px;color:var(--muted);font-weight:500;margin-right:4px}.stat .hint{font-size:11px;color:var(--muted);margin-top:5px}
+    .panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px;box-shadow:var(--shadow)}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.panel-head h2{font-size:16px;margin:0}.range{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 9px;color:var(--ink);font-size:12px;max-width:150px}
+    .chart-wrap{width:100%;height:220px;position:relative}.chart-wrap svg{width:100%;height:100%;overflow:visible}.chart-empty{height:210px;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:13px;padding:20px}.legend{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:4px}
+    .add-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}.field input{width:100%;border:1px solid #dfe4ed;border-radius:12px;padding:12px;background:#fff;color:var(--ink);outline:none}.field input:focus,.range:focus{border-color:var(--accent);box-shadow:0 0 0 3px #6658e81c}.field.full{grid-column:1/-1}.primary{width:100%;border:0;background:var(--accent);color:white;border-radius:12px;padding:13px;font-weight:750;margin-top:12px}.primary:active{transform:scale(.99)}.cancel{border:0;background:transparent;color:var(--muted);padding:9px;width:100%;display:none}
+    .history-tools{display:flex;gap:8px;align-items:center}.history-tools input{min-width:0;width:130px;border:1px solid var(--line);border-radius:10px;padding:8px;font-size:12px}.history-list{display:flex;flex-direction:column;gap:8px}.entry{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:13px;padding:11px 12px}.entry-date{flex:1;min-width:0}.entry-date strong{display:block;font-size:14px}.entry-date small{color:var(--muted);font-size:11px}.entry-count{font-weight:800;font-size:19px;white-space:nowrap}.entry-count small{font-size:11px;color:var(--muted);font-weight:500}.entry-actions{display:flex;gap:5px}.mini{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 8px;color:var(--muted);font-size:12px}.empty{padding:24px 10px;text-align:center;color:var(--muted);font-size:13px;line-height:1.7}.footer{text-align:center;color:#9aa3b3;font-size:11px;margin:18px 0 0}.toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,20px);background:#172033;color:white;border-radius:12px;padding:11px 16px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:5;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
+    @media(min-width:600px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.stat .value{font-size:25px}.shell{padding:0 22px}header{padding:28px 0}}
+  </style>
+</head>
+<body>
+<header><div class="shell"><div class="head"><div><div class="brand">Rep<span>Log</span></div><div class="subtitle">יומן שכיבות הסמיכה שלך</div></div><div class="top-actions"><button class="icon-btn" id="exportBtn">ייצוא</button><button class="icon-btn" id="importBtn">ייבוא</button><input type="file" id="importFile" accept="application/json,.json" hidden></div></div></div></header>
+<main class="shell">
+  <section><h2 class="section-title">במבט מהיר</h2><div class="stats">
+    <div class="stat"><div class="label">שיא אישי</div><div class="value" id="best">—</div><div class="hint">הסט הטוב ביותר</div></div>
+    <div class="stat"><div class="label">ממוצע לאימון</div><div class="value" id="average">—</div><div class="hint">בכל התקופה המסוננת</div></div>
+    <div class="stat"><div class="label">סך חזרות</div><div class="value" id="total">—</div><div class="hint">מצטבר בתקופה</div></div>
+    <div class="stat"><div class="label">מספר אימונים</div><div class="value" id="sessions">—</div><div class="hint">רישומים בתקופה</div></div>
+  </div></section>
+  <section class="panel"><div class="panel-head"><h2>התקדמות לאורך זמן</h2><select class="range" id="chartRange" aria-label="טווח הגרף"><option value="30">30 ימים אחרונים</option><option value="90">3 חודשים אחרונים</option><option value="365">שנה אחרונה</option><option value="all" selected>כל התקופה</option></select></div><div id="chart" class="chart-wrap"></div><div class="legend"><span id="chartStart">—</span><span>מספר חזרות</span><span id="chartEnd">—</span></div></section>
+  <section class="panel" id="formPanel"><div class="panel-head"><h2 id="formTitle">הוספת אימון</h2><span style="font-size:11px;color:var(--muted)">אפשר גם להזין מהעבר</span></div>
+    <form id="entryForm"><div class="add-grid"><div class="field"><label for="entryDate">תאריך</label><input id="entryDate" type="date" required></div><div class="field"><label for="entryReps">מספר חזרות</label><input id="entryReps" type="number" min="1" max="10000" inputmode="numeric" placeholder="למשל 32" required></div></div><button class="primary" type="submit" id="saveBtn">שמירת תוצאה</button><button class="cancel" type="button" id="cancelEdit">ביטול עריכה</button></form>
+  </section>
+  <section class="panel"><div class="panel-head"><h2>היסטוריית אימונים</h2><div class="history-tools"><input type="date" id="fromDate" aria-label="מתאריך"><input type="date" id="toDate" aria-label="עד תאריך"></div></div><div id="history" class="history-list"></div></section>
+  <div class="footer">הנתונים נשמרים במכשיר שלך בלבד · מומלץ לייצא גיבוי מדי פעם</div>
+</main><div class="toast" id="toast"></div>
+<script>
+(()=>{
+ const KEY='replog.entries.v1';let entries=[];let editingId=null;
+ const $=id=>document.getElementById(id);
+ const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+ const parseDate=s=>new Date(s+'T12:00:00');
+ const fmt=s=>new Intl.DateTimeFormat('he-IL',{day:'numeric',month:'short',year:'numeric'}).format(parseDate(s));
+ const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');entries=Array.isArray(v)?v.filter(x=>x&&typeof x.date==='string'&&Number.isFinite(Number(x.reps))&&Number(x.reps)>0):[]}catch{entries=[]}};
+ const save=()=>localStorage.setItem(KEY,JSON.stringify(entries));
+ const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)};
+ const filtered=()=>{const a=$('fromDate').value,b=$('toDate').value;return entries.filter(e=>(!a||e.date>=a)&&(!b||e.date<=b)).sort((x,y)=>x.date.localeCompare(y.date)||x.id-y.id)};
+ const chartFiltered=()=>{let arr=[...filtered()];const r=$('chartRange').value;if(r!=='all'){const cut=new Date();cut.setDate(cut.getDate()-Number(r));const s=`${cut.getFullYear()}-${String(cut.getMonth()+1).padStart(2,'0')}-${String(cut.getDate()).padStart(2,'0')}`;arr=arr.filter(e=>e.date>=s)}return arr};
+ function renderStats(list){const n=list.length;const sum=list.reduce((s,e)=>s+Number(e.reps),0);$('best').textContent=n?Math.max(...list.map(e=>Number(e.reps))).toLocaleString('he-IL'):'—';$('average').textContent=n?(sum/n).toFixed(1):'—';$('total').textContent=n?sum.toLocaleString('he-IL'):'—';$('sessions').textContent=n.toLocaleString('he-IL')}
+ function renderChart(){const list=chartFiltered();const host=$('chart');if(!list.length){host.innerHTML='<div class="chart-empty">עדיין אין נתונים להצגה.<br>הוסף אימון כדי להתחיל לראות התקדמות.</div>';$('chartStart').textContent='—';$('chartEnd').textContent='—';return}
+  const w=640,h=220,p={l:38,r:12,t:15,b:30};const vals=list.map(e=>Number(e.reps));const max=Math.max(5,...vals);const min=Math.min(0,...vals);const x=i=>p.l+(list.length===1?(w-p.l-p.r)/2:i*(w-p.l-p.r)/(list.length-1));const y=v=>p.t+(h-p.t-p.b)*(1-v/(max*1.12));
+  let grid='';for(let i=0;i<=4;i++){const v=Math.round(max*i/4);const yy=y(v);grid+=`<line x1="${p.l}" y1="${yy}" x2="${w-p.r}" y2="${yy}" stroke="#edf0f5" stroke-width="1"/><text x="${p.l-9}" y="${yy+4}" text-anchor="end" fill="#929bad" font-size="11">${v}</text>`}
+  const points=list.map((e,i)=>`${x(i)},${y(Number(e.reps))}`).join(' ');const area=`${x(0)},${h-p.b} ${points} ${x(list.length-1)},${h-p.b}`;
+  const dots=list.map((e,i)=>`<circle cx="${x(i)}" cy="${y(Number(e.reps))}" r="4" fill="#6658e8" stroke="white" stroke-width="2"><title>${fmt(e.date)}: ${e.reps} חזרות</title></circle>`).join('');
+  const labels=list.length===1?[0]:[0,Math.floor((list.length-1)/2),list.length-1];const dates=[...new Set(labels)].map(i=>`<text x="${x(i)}" y="${h-7}" text-anchor="middle" fill="#929bad" font-size="10">${parseDate(list[i].date).toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})}</text>`).join('');
+  host.innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="גרף התקדמות שכיבות סמיכה"><defs><linearGradient id="fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8175f0" stop-opacity=".23"/><stop offset="1" stop-color="#8175f0" stop-opacity="0"/></linearGradient></defs>${grid}<polygon points="${area}" fill="url(#fill)"/><polyline points="${points}" fill="none" stroke="#6658e8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${dots}${dates}</svg>`;
+  $('chartStart').textContent=fmt(list[0].date);$('chartEnd').textContent=fmt(list[list.length-1].date);
+ }
+ function renderHistory(){const list=filtered().sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);const host=$('history');if(!list.length){host.innerHTML='<div class="empty">אין אימונים בטווח התאריכים שנבחר.<br>אפשר להוסיף אימון חדש או לשנות את הסינון.</div>';return}host.innerHTML=list.map(e=>`<div class="entry"><div class="entry-date"><strong>${fmt(e.date)}</strong><small>${new Intl.DateTimeFormat('he-IL',{weekday:'long'}).format(parseDate(e.date))}</small></div><div class="entry-count">${Number(e.reps).toLocaleString('he-IL')} <small>חזרות</small></div><div class="entry-actions"><button class="mini" data-edit="${e.id}" aria-label="עריכה">עריכה</button><button class="mini" data-delete="${e.id}" aria-label="מחיקה">✕</button></div></div>`).join('')}
+ function render(){const list=filtered();renderStats(list);renderChart();renderHistory()}
+ function resetForm(){editingId=null;$('entryForm').reset();$('entryDate').value=today();$('formTitle').textContent='הוספת אימון';$('saveBtn').textContent='שמירת תוצאה';$('cancelEdit').style.display='none'}
+ $('entryForm').addEventListener('submit',e=>{e.preventDefault();const date=$('entryDate').value;const reps=Number($('entryReps').value);if(!date||!Number.isInteger(reps)||reps<1){toast('יש להזין תאריך ומספר חזרות תקין');return}if(editingId!==null){const old=entries.find(x=>x.id===editingId);if(old){old.date=date;old.reps=reps}}else{entries.push({id:Date.now()+Math.floor(Math.random()*1000),date,reps})}save();resetForm();render();toast('התוצאה נשמרה')});
+ $('cancelEdit').addEventListener('click',resetForm);
+ $('history').addEventListener('click',e=>{const eb=e.target.closest('[data-edit]');const db=e.target.closest('[data-delete]');if(eb){const x=entries.find(v=>v.id===Number(eb.dataset.edit));if(!x)return;editingId=x.id;$('entryDate').value=x.date;$('entryReps').value=x.reps;$('formTitle').textContent='עריכת אימון';$('saveBtn').textContent='שמירת שינויים';$('cancelEdit').style.display='block';$('formPanel').scrollIntoView({behavior:'smooth',block:'start'})}if(db){const id=Number(db.dataset.delete);if(!confirm('למחוק את הרישום הזה?'))return;entries=entries.filter(x=>x.id!==id);save();render();if(editingId===id)resetForm();toast('הרישום נמחק')}});
+ ['fromDate','toDate','chartRange'].forEach(id=>$(id).addEventListener('change',render));
+ $('exportBtn').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({app:'RepLog',version:1,exportedAt:new Date().toISOString(),entries},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`replog-backup-${today()}.json`;a.click();URL.revokeObjectURL(a.href);toast('קובץ הגיבוי מוכן')});
+ $('importBtn').addEventListener('click',()=>$('importFile').click());$('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text());const arr=Array.isArray(obj)?obj:obj.entries;if(!Array.isArray(arr))throw Error();const clean=arr.filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&Number.isInteger(Number(x.reps))&&Number(x.reps)>0).map(x=>({id:Number(x.id)||Date.now()+Math.random()*1e6,date:x.date,reps:Number(x.reps)}));if(!clean.length&&arr.length)throw Error();if(!confirm(`נמצאו ${clean.length} רישומים. הייבוא יחליף את הנתונים הקיימים. להמשיך?`))return;entries=clean;save();render();toast('הגיבוי יובא בהצלחה')}catch{toast('קובץ גיבוי לא תקין')}finally{e.target.value=''}});
+ load();$('entryDate').value=today();render();
+ if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+})();
+</script>
+</body></html>
